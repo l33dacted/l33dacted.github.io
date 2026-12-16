@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://l33dacted.info/sitemap.xml

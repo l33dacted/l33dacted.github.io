@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="429" viewBox="0 0 760 429" role="img">
+  <style>
+  svg { color: #141414; }
+  .b { fill: none; stroke: currentColor; stroke-width: 1.70; }
+  .k { stroke: currentColor; stroke-width: 2.40; fill: none; }
+  .r { stroke: currentColor; stroke-width: 1.10; }
+  text { fill: currentColor; }
+  .head { font: 700 14.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .055em; }
+  .mono { font: 12.5px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; letter-spacing: .005em; }
+  .note { font: 700 11.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .1em; }
+  .edge { font: 700 10.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .side { font: 700 11px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .title { font: 700 25px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .035em; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="currentColor"/></marker></defs>
+  <rect width="760" height="429" fill="#ffffff"/>
+  <text class="title" x="380.0" y="36.0" text-anchor="middle">PRE-AUTH REQUEST PATH TO THE OVERFLOW</text>
+  <text class="note" x="380.0" y="57.0" text-anchor="middle">ONE UNAUTHENTICATED GET, NO SESSION, NO CREDENTIALS</text>
+  <line class="r" x1="46.0" y1="73.0" x2="714.0" y2="73.0"/>
+  <rect class="b" x="28.0" y="92.0" width="180.0" height="169.1"/>
+  <line class="r" x1="28.0" y1="122.0" x2="208.0" y2="122.0"/>
+  <text class="head" x="118.0" y="112.0" text-anchor="middle">ATTACKER</text>
+  <rect class="b" x="256.0" y="92.0" width="476.0" height="307.2"/>
+  <line class="r" x1="256.0" y1="122.0" x2="732.0" y2="122.0"/>
+  <text class="head" x="494.0" y="112.0" text-anchor="middle">TENDA AC6 V5.0</text>
+  <line class="r" x1="232.0" y1="102.0" x2="232.0" y2="389.2" stroke-dasharray="6 6"/>
+  <rect class="b" x="272.0" y="138.0" width="125.3" height="107.1"/>
+  <text class="head" x="334.7" y="165.8" text-anchor="middle">WEB</text>
+  <text class="head" x="334.7" y="184.8" text-anchor="middle">SERVER</text>
+  <line class="r" x1="272.0" y1="194.1" x2="397.3" y2="194.1"/>
+  <text class="mono" x="334.7" y="211.3" text-anchor="middle">httpd_main</text>
+  <text class="note" x="334.7" y="227.6" text-anchor="middle">GOAHEAD WEBS</text>
+  <rect class="b" x="431.3" y="138.0" width="125.3" height="107.1"/>
+  <text class="head" x="494.0" y="165.8" text-anchor="middle">SECURITY</text>
+  <text class="head" x="494.0" y="184.8" text-anchor="middle">HANDLER</text>
+  <line class="r" x1="431.3" y1="194.1" x2="556.7" y2="194.1"/>
+  <text class="mono" x="494.0" y="211.3" text-anchor="middle">FUN_800c1814</text>
+  <text class="note" x="494.0" y="227.6" text-anchor="middle">BEFORE AUTH</text>
+  <rect class="b" x="590.7" y="138.0" width="125.3" height="107.1"/>
+  <text class="head" x="653.3" y="165.2" text-anchor="middle">STACK</text>
+  <text class="head" x="653.3" y="184.2" text-anchor="middle">OVERRUN</text>
+  <line class="r" x1="590.7" y1="193.6" x2="716.0" y2="193.6"/>
+  <text class="mono" x="653.3" y="210.8" text-anchor="middle">strncpy</text>
+  <text class="mono" x="653.3" y="227.8" text-anchor="middle">0x800c1c34</text>
+  <rect class="b" x="272.0" y="297.1" width="205.0" height="86.1"/>
+  <text class="head" x="374.5" y="324.4" text-anchor="middle">ROP CHAIN</text>
+  <line class="r" x1="272.0" y1="333.7" x2="477.0" y2="333.7"/>
+  <text class="note" x="374.5" y="350.2" text-anchor="middle">SAVED RA AT OFFSET 84</text>
+  <text class="note" x="374.5" y="366.2" text-anchor="middle">PLUS REGISTERS s0 .. s8</text>
+  <rect class="b" x="511.0" y="297.1" width="205.0" height="86.1"/>
+  <text class="head" x="613.5" y="324.4" text-anchor="middle">UART OUTPUT</text>
+  <line class="r" x1="511.0" y1="333.7" x2="716.0" y2="333.7"/>
+  <text class="note" x="613.5" y="350.2" text-anchor="middle">CHOSEN STRING PRINTED</text>
+  <text class="note" x="613.5" y="366.2" text-anchor="middle">ON THE CONSOLE</text>
+  <rect class="b" x="44.0" y="138.0" width="148.0" height="107.1"/>
+  <text class="head" x="118.0" y="165.2" text-anchor="middle">CRAFTED</text>
+  <text class="head" x="118.0" y="184.2" text-anchor="middle">REQUEST</text>
+  <line class="r" x1="44.0" y1="193.6" x2="192.0" y2="193.6"/>
+  <text class="mono" x="118.0" y="210.8" text-anchor="middle">GET / HTTP/1.1</text>
+  <text class="mono" x="118.0" y="227.8" text-anchor="middle">Host: AAAA...</text>
+  <polyline class="k" points="192.0,191.6 272.0,191.6" marker-end="url(#a)"/>
+  <rect x="196.8" y="166.6" width="70.5" height="14.0" fill="#ffffff"/>
+  <text class="edge" x="232.0" y="176.6" text-anchor="middle">TCP / 80</text>
+  <polyline class="k" points="397.3,191.6 431.3,191.6" marker-end="url(#a)"/>
+  <polyline class="k" points="556.7,191.6 590.7,191.6" marker-end="url(#a)"/>
+  <polyline class="k" points="653.3,245.1 653.3,271.1 374.5,271.1 374.5,297.1" marker-end="url(#a)"/>
+  <rect x="467.3" y="252.1" width="93.2" height="14.0" fill="#ffffff"/>
+  <text class="edge" x="513.9" y="262.1" text-anchor="middle">CONTROLS PC</text>
+  <polyline class="k" points="477.0,340.2 511.0,340.2" marker-end="url(#a)"/>
+</svg>

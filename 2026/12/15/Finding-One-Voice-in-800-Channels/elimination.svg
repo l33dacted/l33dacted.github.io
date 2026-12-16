@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="665" viewBox="0 0 820 665" role="img">
+  <style>
+  svg { color: #141414; }
+  .b { fill: none; stroke: currentColor; stroke-width: 1.70; }
+  .k { stroke: currentColor; stroke-width: 2.40; fill: none; }
+  .r { stroke: currentColor; stroke-width: 1.10; }
+  text { fill: currentColor; }
+  .head { font: 700 14.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .055em; }
+  .mono { font: 12.5px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; letter-spacing: .005em; }
+  .note { font: 700 11.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .1em; }
+  .edge { font: 700 10.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .side { font: 700 11px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .title { font: 700 25px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .035em; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="currentColor"/></marker></defs>
+  <rect width="820" height="665" fill="#ffffff"/>
+  <text class="title" x="410.0" y="36.0" text-anchor="middle">WHAT THE SIGNAL WAS NOT</text>
+  <text class="note" x="410.0" y="58.0" text-anchor="middle">EVERY CANDIDATE AND THE MEASUREMENT THAT SETTLED IT</text>
+  <line class="r" x1="28.0" y1="74.0" x2="792.0" y2="74.0"/>
+  <rect class="b" x="28.0" y="96.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="129.8" text-anchor="middle">SPUR COMB</text>
+  <line class="k" x1="244.0" y1="125.0" x2="266.0" y2="125.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="96.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="121.0" text-anchor="middle">0.967 MHZ SPACING FROM XXX.XX</text>
+  <text class="note" x="424.4" y="137.0" text-anchor="middle">NO MEMBER WITHIN 100 KHZ</text>
+  <line class="k" x1="582.8" y1="125.0" x2="604.8" y2="125.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="96.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="129.8" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="176.0" width="216.0" height="59.0"/>
+  <text class="head" x="136.0" y="210.2" text-anchor="middle">VCTCXO HARMONIC</text>
+  <line class="k" x1="244.0" y1="205.5" x2="266.0" y2="205.5" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="176.0" width="316.8" height="59.0"/>
+  <text class="mono" x="424.4" y="201.8" text-anchor="middle">XXX.XXX / 38.4</text>
+  <text class="note" x="424.4" y="218.0" text-anchor="middle">NOT AN INTEGER MULTIPLE</text>
+  <line class="k" x1="582.8" y1="205.5" x2="604.8" y2="205.5" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="176.0" width="187.2" height="59.0"/>
+  <text class="head" x="698.4" y="210.2" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="257.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="290.8" text-anchor="middle">IQ IMAGE</text>
+  <line class="k" x1="244.0" y1="286.0" x2="266.0" y2="286.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="257.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="282.0" text-anchor="middle">MIRROR FREQUENCY MEASURED</text>
+  <text class="note" x="424.4" y="298.0" text-anchor="middle">PLUS 10.3 DB AGAINST PLUS 45.4 DB</text>
+  <line class="k" x1="582.8" y1="286.0" x2="604.8" y2="286.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="257.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="290.8" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="337.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="370.8" text-anchor="middle">FILE ARTEFACT</text>
+  <line class="k" x1="244.0" y1="366.0" x2="266.0" y2="366.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="337.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="362.0" text-anchor="middle">TWO OTHER CHANNELS DEMODULATED</text>
+  <text class="note" x="424.4" y="378.0" text-anchor="middle">FROM THE SAME CAPTURE</text>
+  <line class="k" x1="582.8" y1="366.0" x2="604.8" y2="366.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="337.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="370.8" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="417.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="450.8" text-anchor="middle">SELCAL TONE PAIR</text>
+  <line class="k" x1="244.0" y1="446.0" x2="266.0" y2="446.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="417.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="442.0" text-anchor="middle">TONE MOVED EVERY 100 MS</text>
+  <text class="note" x="424.4" y="458.0" text-anchor="middle">SELCAL HOLDS A PAIR FOR ONE SECOND</text>
+  <line class="k" x1="582.8" y1="446.0" x2="604.8" y2="446.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="417.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="450.8" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="497.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="530.8" text-anchor="middle">MAINS HARMONIC</text>
+  <line class="k" x1="244.0" y1="526.0" x2="266.0" y2="526.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="497.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="522.0" text-anchor="middle">43 PERCENT MODULATION DEPTH</text>
+  <text class="note" x="424.4" y="538.0" text-anchor="middle">HUM DOES NOT REACH THAT</text>
+  <line class="k" x1="582.8" y1="526.0" x2="604.8" y2="526.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="497.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="530.8" text-anchor="middle">RULED OUT</text>
+  <rect class="b" x="28.0" y="577.0" width="216.0" height="58.0"/>
+  <text class="head" x="136.0" y="610.8" text-anchor="middle">VOICE</text>
+  <line class="k" x1="244.0" y1="606.0" x2="266.0" y2="606.0" marker-end="url(#a)"/>
+  <rect class="b" x="266.0" y="577.0" width="316.8" height="58.0"/>
+  <text class="note" x="424.4" y="602.0" text-anchor="middle">F0 121 HZ AND 167 HZ, TWO SPEAKERS</text>
+  <text class="note" x="424.4" y="618.0" text-anchor="middle">PITCH HELD OVER SEVEN FRAMES</text>
+  <line class="k" x1="582.8" y1="606.0" x2="604.8" y2="606.0" marker-end="url(#a)"/>
+  <rect class="b" x="604.8" y="577.0" width="187.2" height="58.0"/>
+  <text class="head" x="698.4" y="610.8" text-anchor="middle">STANDS</text>
+</svg>

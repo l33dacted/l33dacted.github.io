@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1074" viewBox="0 0 760 1074" role="img">
+  <style>
+  svg { color: #141414; }
+  .b { fill: none; stroke: currentColor; stroke-width: 1.70; }
+  .k { stroke: currentColor; stroke-width: 2.40; fill: none; }
+  .r { stroke: currentColor; stroke-width: 1.10; }
+  text { fill: currentColor; }
+  .head { font: 700 14.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .055em; }
+  .mono { font: 12.5px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; letter-spacing: .005em; }
+  .note { font: 700 11.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .1em; }
+  .edge { font: 700 10.5px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .side { font: 700 11px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .14em; }
+  .title { font: 700 25px "Arial Narrow","Helvetica Neue Condensed Bold","Liberation Sans Narrow",Helvetica,Arial,sans-serif; letter-spacing: .035em; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.6 L10 5 L0 9.4 Z" fill="currentColor"/></marker></defs>
+  <rect width="760" height="1074" fill="#ffffff"/>
+  <text class="title" x="380.0" y="36.0" text-anchor="middle">SIGNAL PATH</text>
+  <text class="note" x="380.0" y="58.0" text-anchor="middle">GROUND TRANSMITTER TO EVENT LOG, XXX.XXX MHZ AM</text>
+  <line class="r" x1="40.0" y1="74.0" x2="720.0" y2="74.0"/>
+  <line class="k" x1="126.0" y1="118.0" x2="126.0" y2="262.0"/>
+  <line class="k" x1="107.0" y1="138.0" x2="145.0" y2="138.0"/>
+  <line class="k" x1="113.0" y1="158.0" x2="139.0" y2="158.0"/>
+  <line class="k" x1="126.0" y1="124.0" x2="88.0" y2="262.0"/>
+  <line class="k" x1="126.0" y1="124.0" x2="164.0" y2="262.0"/>
+  <line class="k" x1="72.0" y1="262.0" x2="180.0" y2="262.0"/>
+  <path class="b" d="M 147.2 96.8 A 30.0 30.0 0 0 1 147.2 139.2"/>
+  <path class="b" d="M 159.9 84.1 A 48.0 48.0 0 0 1 159.9 151.9"/>
+  <path class="b" d="M 172.7 71.3 A 66.0 66.0 0 0 1 172.7 164.7"/>
+  <line class="k" x1="634.0" y1="236.0" x2="582.0" y2="132.0"/>
+  <line class="k" x1="634.0" y1="236.0" x2="686.0" y2="132.0"/>
+  <rect class="b" x="625.0" y="236.0" width="18.0" height="14.0"/>
+  <line class="k" x1="634.0" y1="250.0" x2="634.0" y2="266.0"/>
+  <line class="k" x1="210.0" y1="154.0" x2="538.0" y2="154.0" marker-end="url(#a)"/>
+  <text class="head" x="380.0" y="142.0" text-anchor="middle">FREE SPACE</text>
+  <text class="note" x="380.0" y="174.0" text-anchor="middle">RECEIVED ABOUT -55 DBM</text>
+  <text class="note" x="380.0" y="192.0" text-anchor="middle">CHANNEL SNR 15.7 DB</text>
+  <rect class="b" x="41.0" y="284.0" width="170.0" height="86.1"/>
+  <text class="head" x="126.0" y="311.2" text-anchor="middle">GROUND STATION</text>
+  <line class="r" x1="41.0" y1="320.6" x2="211.0" y2="320.6"/>
+  <text class="note" x="126.0" y="337.1" text-anchor="middle">3.05 S KEYED CARRIER</text>
+  <text class="note" x="126.0" y="353.1" text-anchor="middle">43 PERCENT AM DEPTH</text>
+  <rect class="b" x="545.5" y="284.0" width="176.9" height="86.1"/>
+  <text class="head" x="634.0" y="311.2" text-anchor="middle">JUMPER DIPOLE</text>
+  <line class="r" x1="545.5" y1="320.6" x2="722.4" y2="320.6"/>
+  <text class="note" x="634.0" y="337.1" text-anchor="middle">TWO 80 CM WIRES</text>
+  <text class="note" x="634.0" y="353.1" text-anchor="middle">STRAIGHT ONTO SMA RX1</text>
+  <polyline class="k" points="634.0,370.1 634.0,400.1 380.0,400.1 380.0,444.1" marker-end="url(#a)"/>
+  <text class="edge" x="395.0" y="390.1" text-anchor="start">SMA, NO COAX</text>
+  <rect class="b" x="250.2" y="444.1" width="259.7" height="84.1"/>
+  <text class="mono" x="380.0" y="469.9" text-anchor="middle">bladeRF-cli</text>
+  <line class="r" x1="250.2" y1="478.7" x2="509.9" y2="478.7"/>
+  <text class="note" x="380.0" y="495.2" text-anchor="middle">20 MSPS SC16Q11 AT XXX.XXXX MHZ</text>
+  <text class="note" x="380.0" y="511.2" text-anchor="middle">ANALOGUE FILTER 20 MHZ</text>
+  <line class="k" x1="380.0" y1="528.2" x2="380.0" y2="572.2" marker-end="url(#a)"/>
+  <text class="edge" x="395.0" y="553.7" text-anchor="start">80 MB/S THROUGH A FIFO</text>
+  <rect class="b" x="250.2" y="572.2" width="259.7" height="86.1"/>
+  <text class="head" x="380.0" y="599.5" text-anchor="middle">FFT</text>
+  <line class="r" x1="250.2" y1="608.8" x2="509.9" y2="608.8"/>
+  <text class="note" x="380.0" y="625.3" text-anchor="middle">8192 POINTS, 24 WINDOWS PER FRAME</text>
+  <text class="note" x="380.0" y="641.3" text-anchor="middle">BIN 2441 HZ, FRAME 105 MS</text>
+  <line class="k" x1="380.0" y1="658.3" x2="380.0" y2="702.3" marker-end="url(#a)"/>
+  <text class="edge" x="395.0" y="683.8" text-anchor="start">POWER SPECTRUM</text>
+  <rect class="b" x="250.2" y="702.3" width="259.7" height="86.1"/>
+  <text class="head" x="380.0" y="729.6" text-anchor="middle">CHANNELISER</text>
+  <line class="r" x1="250.2" y1="738.9" x2="509.9" y2="738.9"/>
+  <text class="note" x="380.0" y="755.4" text-anchor="middle">25 KHZ GRID, PLUS MINUS 3.5 KHZ</text>
+  <text class="note" x="380.0" y="771.4" text-anchor="middle">800 CHANNELS, 118 TO 138 MHZ</text>
+  <line class="k" x1="380.0" y1="788.4" x2="380.0" y2="832.4" marker-end="url(#a)"/>
+  <text class="edge" x="395.0" y="813.9" text-anchor="start">ONE FIGURE PER CHANNEL</text>
+  <rect class="b" x="250.2" y="832.4" width="259.7" height="86.1"/>
+  <text class="head" x="380.0" y="859.7" text-anchor="middle">DETECTOR</text>
+  <line class="r" x1="250.2" y1="869.0" x2="509.9" y2="869.0"/>
+  <text class="note" x="380.0" y="885.5" text-anchor="middle">BASELINE: 30 S ROLLING MEDIAN</text>
+  <text class="note" x="380.0" y="901.5" text-anchor="middle">PLUS 3 DB, HELD 1.05 S</text>
+  <line class="k" x1="380.0" y1="918.5" x2="380.0" y2="962.5" marker-end="url(#a)"/>
+  <text class="edge" x="395.0" y="944.0" text-anchor="start">EVENT</text>
+  <rect class="b" x="250.2" y="962.5" width="259.7" height="86.1"/>
+  <text class="head" x="380.0" y="989.8" text-anchor="middle">IQ CAPTURE</text>
+  <line class="r" x1="250.2" y1="999.1" x2="509.9" y2="999.1"/>
+  <text class="note" x="380.0" y="1015.6" text-anchor="middle">2.5 S RING BUFFER PLUS 3 S AFTER</text>
+  <text class="note" x="380.0" y="1031.6" text-anchor="middle">444 MB PER EVENT</text>
+</svg>

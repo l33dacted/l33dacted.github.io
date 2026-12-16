@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <script>(function(){var theme;try{theme=localStorage.getItem('l33dacted-theme');}catch(e){}if(theme!=='dark'&&theme!=='light')theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',theme);if(theme==='dark')document.querySelector('meta[name="theme-color"]').setAttribute('content','#0b0b0d');})();</script>
+  <title>Tearing Down eCos RTOS Embedded System | L33DACTED</title>
+  <meta name="description" content="플래시 덤프와 부트로더부터 RTOS 내부 구조까지 살펴보는 eCos 기반 임베디드 시스템 분석.">
+
+  <link rel="canonical" href="https://l33dacted.info/2026/04/07/Tearing-Down-eCos-RTOS-Embedded-System-KR/">
+  
+  <link rel="alternate" hreflang="ko" href="https://l33dacted.info/2026/04/07/Tearing-Down-eCos-RTOS-Embedded-System-KR/">
+  <link rel="alternate" hreflang="en" href="https://l33dacted.info/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/">
+  <link rel="alternate" hreflang="x-default" href="https://l33dacted.info/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/">
+  
+  <link rel="alternate" type="application/atom+xml" title="L33DACTED" href="/atom.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tearing Down eCos RTOS Embedded System | L33DACTED">
+  <meta property="og:description" content="플래시 덤프와 부트로더부터 RTOS 내부 구조까지 살펴보는 eCos 기반 임베디드 시스템 분석.">
+  <meta property="og:url" content="https://l33dacted.info/2026/04/07/Tearing-Down-eCos-RTOS-Embedded-System-KR/">
+  <meta property="og:site_name" content="L33DACTED">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://l33dacted.info/images/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://l33dacted.info/images/og-default.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hack-font@3.3.0/build/web/hack.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <script>(function(d){d.classList.add('js');if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){d.classList.add('anim');setTimeout(function(){d.classList.remove('anim');},6000);}})(document.documentElement);</script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body data-page="post">
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo" id="logo" aria-label="L33DACTED home"
+       data-redacted="[REDACTED]" data-revealed="[L33DACTED]"><span class="logo-swap" aria-hidden="true"><span class="logo-ghost">[L33DACTED]</span><span class="logo-text">[REDACTED]</span></span></a>
+    <div class="header-actions">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/archives/" class="nav-link">Archives</a>
+        <a href="/tags/" class="nav-link">Tags</a>
+        <a href="/about/" class="nav-link">About</a>
+        <a href="/CV.pdf" class="nav-link nav-cv" target="_blank" rel="noopener">CV</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z"/></svg>
+        <svg class="theme-icon theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  
+<main class="main-container">
+  <article class="post">
+    <a href="/" class="back-link" data-reveal="back"><span class="back-arrow">&larr;</span> Index</a>
+
+    <div class="sheet">
+          
+<div class="marking" aria-hidden="true">
+  <span class="marking-release">Approved for release 2026/04/07</span>
+  
+  <span class="marking-class">
+    <span class="marking-old">
+      <span class="marking-word">Confidential Document</span>
+      
+      <svg class="marking-strike" viewBox="0 0 300 20" preserveAspectRatio="none" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M3 11C62 7 118 13 178 9S262 12 297 7" stroke-width="2.8" vector-effect="non-scaling-stroke"/>
+        <path d="M22 14.5C84 12 150 16 214 12.5S268 13.5 284 12" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </span>
+  </span>
+  <span class="marking-copy">Copy 2 of 2</span>
+</div>
+
+
+          
+          <header class="cover">
+            <div class="cover-head">
+              <span class="cover-form">Technical Exploitation Report</span>
+            </div>
+
+            <div class="cover-body">
+              <div class="cover-main">
+                <div class="field">
+                  <span class="field-label">Subject</span>
+                  <h1 class="post-heading" data-split="title">Tearing Down eCos RTOS Embedded System</h1>
+                </div>
+                
+                <div class="field">
+                  <span class="field-label">Summary</span>
+                  <p class="post-deck">플래시 덤프와 부트로더부터 RTOS 내부 구조까지 살펴보는 eCos 기반 임베디드 시스템 분석.</p>
+                </div>
+                
+              </div>
+
+              <div class="cover-side">
+                <div class="cover-seal" aria-hidden="true">
+                  <div class="seal" data-reveal="seal">
+                    <div class="seal-eye"></div>
+                  </div>
+                  <div class="stamp" data-reveal="stamp">
+                    <div class="stamp-face">
+                      <span class="stamp-word">Declassified</span>
+                      <span class="stamp-sub">07 Apr 2026</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <dl class="lines">
+                  <div class="line"><dt>File no.</dt><dd>L33-2026-001</dd></div>
+                  <div class="line"><dt>No. of pages</dt><dd>10 <span class="line-note">(14 min read)</span></dd></div>
+                  <div class="line"><dt>Copy no.</dt><dd>2 of 2, Korean</dd></div>
+                  <div class="line"><dt>See also</dt><dd><a href="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/" class="meta-alt" hreflang="en">Copy 1, English</a></dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="cover-foot">
+              <div class="cv-entry">
+                <span class="field-label">Tags</span>
+                <span class="meta-tags"><a href="/tags/IoT/" class="meta-tag">IoT</a><a href="/tags/RTOS/" class="meta-tag">RTOS</a></span>
+              </div>
+              <div class="cv-entry">
+                <span class="field-label">Originator</span>
+                <a href="/about/" class="redact">JuHyeop Lee</a>
+              </div>
+              
+              <div class="cv-entry cv-dissem">
+                <span class="field-label">Dissemination</span>
+                <div class="dissem">
+                  <button class="leak" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="route-slip" aria-label="Leak this file: sharing options"><span class="leak-face">Leak</span></button>
+                  <div class="slip" id="route-slip" role="menu" aria-label="Leak this file to" hidden>
+                    <div class="slip-head"><span>Routing slip</span><span>L33-2026-001</span></div>
+                    <span class="slip-label">Leak to</span>
+                    <a class="slip-row" role="menuitem" href="https://x.com/intent/post?url=https%3A%2F%2Fl33dacted.info%2F2026%2F04%2F07%2FTearing-Down-eCos-RTOS-Embedded-System-KR%2F&amp;text=Tearing%20Down%20eCos%20RTOS%20Embedded%20System" target="_blank" rel="noopener"><svg class="slip-box" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="1" y="1" width="12" height="12"/><path d="M2.4 2.6C5.3 5.7 8.7 9.3 13 13.2"/><path d="M12.6 1.8C9.5 5.5 5.8 9 1.6 12.9"/></svg><span class="slip-name">X</span></a>
+                    <a class="slip-row" role="menuitem" href="mailto:?subject=Tearing%20Down%20eCos%20RTOS%20Embedded%20System&amp;body=Tearing%20Down%20eCos%20RTOS%20Embedded%20System%0Ahttps%3A%2F%2Fl33dacted.info%2F2026%2F04%2F07%2FTearing-Down-eCos-RTOS-Embedded-System-KR%2F"><svg class="slip-box" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="1" y="1" width="12" height="12"/><path d="M2.4 2.6C5.3 5.7 8.7 9.3 13 13.2"/><path d="M12.6 1.8C9.5 5.5 5.8 9 1.6 12.9"/></svg><span class="slip-name">Email</span></a>
+                    <button class="slip-row slip-copy" role="menuitem" type="button" data-share-url="https://l33dacted.info/2026/04/07/Tearing-Down-eCos-RTOS-Embedded-System-KR/"><svg class="slip-box" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="1" y="1" width="12" height="12"/><path d="M2.4 2.6C5.3 5.7 8.7 9.3 13 13.2"/><path d="M12.6 1.8C9.5 5.5 5.8 9 1.6 12.9"/></svg><span class="slip-name">Copy link</span></button>
+                    <div class="slip-foot">Check one</div>
+                    <span class="slip-stamp" aria-hidden="true"><span class="slip-stamp-face">Leaked</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            
+            <p class="cover-note">Source evaluations are definitive. Appraisal of content is tentative.</p>
+          </header>
+          <p class="cover-formno">Form L33-51 <span>Rev. 12-26</span></p>
+
+          <div class="post-layout">
+          <div class="post-main">
+          
+            <details class="toc-mobile">
+              <summary>Contents</summary>
+              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#TL-DR"><span class="toc-text">TL;DR</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Flash-Dump"><span class="toc-text">Flash Dump</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#SPI"><span class="toc-text">SPI</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Clock-Signal"><span class="toc-text">Clock Signal</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SPI-Communication-Diagram"><span class="toc-text">SPI Communication Diagram</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Sequence-Overview"><span class="toc-text">Boot Sequence Overview</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-1"><span class="toc-text">Boot Stage 1</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-1-5"><span class="toc-text">Boot Stage 1.5</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-2"><span class="toc-text">Boot Stage 2</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Stage-2-Bootloader-Firmware-Integrity-Verification"><span class="toc-text">Stage 2 Bootloader: Firmware Integrity Verification</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Kernel-Decompressor"><span class="toc-text">Kernel Decompressor</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Why-KSEG1-for-Kernel-Decompression-Output"><span class="toc-text">Why KSEG1 for Kernel Decompression Output?</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#eCos-Firmware"><span class="toc-text">eCos Firmware</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#C-Static-Constructors-Thread-Registration"><span class="toc-text">C++ Static Constructors: Thread Registration</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Scheduler-Dispatch-Indirect-Call-to-Application-Thread"><span class="toc-text">Scheduler Dispatch: Indirect Call to Application Thread</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conclusion"><span class="toc-text">Conclusion</span></a></li></ol>
+            </details>
+          
+
+          <div class="post-content" id="post-content">
+            <h2 id="TL-DR"><a href="#TL-DR" class="headerlink" title="TL;DR"></a>TL;DR</h2><p>eCos 기반 임베디드 시스템을 플래시 덤프부터 부팅 시퀀스까지의 분석 과정을 설명합니다.</p>
+<h2 id="Flash-Dump"><a href="#Flash-Dump" class="headerlink" title="Flash Dump"></a>Flash Dump</h2><figure><img width="1800" height="1415" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/PCB.webp" alt="UART 헤더, SPI NOR 플래시, SoC, WLAN 칩이 표시된 라우터 메인보드" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/PCB-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/PCB-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/PCB-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/PCB.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 1.</span> 타겟 메인보드의 UART 헤더, SPI NOR 플래시, SoC, WLAN 칩</figcaption></figure>
+<p>eCos 기반 라우터 타겟에는 SoC (System-on-Chip), SPI SOP-8 NOR 플래시 칩, UART (Universal Asynchronous Receiver-Transmitter) 인터페이스 및 무선 LAN 칩이 탑재되어 있었습니다. 플래시 메모리 덤프를 위해 NOR 플래시 칩을 칩오프하기로 했습니다.</p>
+<figure><img width="1800" height="1800" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM.webp" alt="보드에 실장된 SOP-8 NOR 플래시와 패키지 각인 표시" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 2.</span> UART 헤더 바로 옆 NOR 플래시, 각인은 H25S16 &#x2F; BG 25JD &#x2F; AP4K044</figcaption></figure>
+<figure><img width="1800" height="1800" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-off.webp" alt="핀셋으로 칩오프한 SOP-8 플래시를 패드에서 들어올리는 모습" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-off-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-off-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-off-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-off.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 3.</span> 패드에서 칩오프한 NOR 플래시</figcaption></figure>
+<p>NOR 플래시는 <a target="_blank" rel="noopener" href="https://www.e-interlink.com.tw/userUpload/files/BH25D16A_v1_0.pdf">BoHong BH25D16A</a> 칩이었으며 핀 구성도는 아래와 같습니다:</p>
+<figure><img width="718" height="578" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-pinmap.webp" alt="BH25D16A SOP-8 상면 핀 구성도: &#x2F;CS, SO, &#x2F;WP, VSS, SI, SCLK, NC, VCC"><figcaption><span class="fig-num">Figure 4.</span> &#x2F;HOLD 핀이 빠진 BH25D16A 핀 구성도(상면)</figcaption></figure>
+<ul>
+<li>1: &#x2F;CS (칩 선택)</li>
+<li>2: DO (직렬 데이터 출력)</li>
+<li>3: &#x2F;WP (LOW로 설정 시 쓰기 방지)</li>
+<li>4: VSS (접지)</li>
+<li>5: DI (직렬 데이터 입력)</li>
+<li>6: SCK (직렬 클록)</li>
+<li>7: NC (연결 안 됨)</li>
+<li>8: VCC (공급 전압)</li>
+</ul>
+<p>BH25D16A는 SPI 버스의 전용 (공유되지 않는) 접근이 필요한 환경을 위해 설계되었으므로 다른 장치와 버스를 공유하기 위한 &#x2F;HOLD 핀이 없습니다. 또한 플래시 메모리 읽기만 수행하기 때문에 &#x2F;WP 핀은 연결하지 않았습니다 (읽기 전용 작업에는 필요하지 않음).</p>
+<h3 id="SPI"><a href="#SPI" class="headerlink" title="SPI"></a>SPI</h3><pre><code class="hljs text">┌──────────┐                     ┌──────────┐
+│          │──── MOSI (SDI) ────&gt;│          │
+│          │&lt;─── MISO (SDO) ─────│          │
+│  Master  │──── SCLK (CLK) ────&gt;│  Slave   │
+│          │──── CS/SS (LOW) ───&gt;│          │
+└──────────┘                     └──────────┘</code></pre>
+<p>SPI (Serial Peripheral Interface)는 하나의 마스터가 하나 이상의 슬레이브 장치와 전이중 방식으로 통신할 시 사용하는 동기식 직렬 통신 프로토콜입니다. 메모리 덤프의 경우, 마스터는 SPI 프로그래머이고 슬레이브는 메모리 칩이 됩니다.</p>
+<table>
+<thead>
+<tr>
+<th align="center">Pin</th>
+<th align="center">Direction</th>
+<th align="center">Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">MOSI(Master Out Slave In)</td>
+<td align="center">마스터 → 슬레이브</td>
+<td align="center">마스터의 데이터 송신 선</td>
+</tr>
+<tr>
+<td align="center">MISO(Master In Slave Out)</td>
+<td align="center">슬레이브 → 마스터</td>
+<td align="center">슬레이브의 데이터 송신 선</td>
+</tr>
+<tr>
+<td align="center">SCLK(Serial Clock)</td>
+<td align="center">마스터 → 슬레이브</td>
+<td align="center">마스터의 클럭 신호 선</td>
+</tr>
+<tr>
+<td align="center">CS&#x2F;SS(Chip Select &#x2F; Slave Select)</td>
+<td align="center">마스터 → 슬레이브</td>
+<td align="center">LOW로 설정 시 슬레이브 선택</td>
+</tr>
+</tbody></table>
+<h3 id="Clock-Signal"><a href="#Clock-Signal" class="headerlink" title="Clock Signal"></a>Clock Signal</h3><pre><code class="hljs text">SCLK  __/‾\_/‾\_/‾\_/‾\__
+MOSI  -[1]-[0]-[1]-[1]---
+        ↑   ↑   ↑   ↑
+      클럭 엣지마다 1비트씩 전송함</code></pre>
+<p>클록 신호는 장치들에게 언제 데이터를 읽거나 써야 하는지를 알려주는 타이밍 신호 역할을 수행하여 여러 장치가 통신하는 동안 동기화 상태를 유지하도록 합니다. 마스터는 클럭을 정의하고, 슬레이브는 클럭 엣지 (SPI 모드 0&#x2F;3의 상승 엣지) 에서 데이터를 샘플링합니다.</p>
+<h3 id="SPI-Communication-Diagram"><a href="#SPI-Communication-Diagram" class="headerlink" title="SPI Communication Diagram"></a>SPI Communication Diagram</h3><pre><code class="hljs text">CS   ‾‾‾‾\___________________________________/‾‾‾‾
+        ↑ CS LOW (통신 시작)                   ↑ CS HIGH (통신 종료)
+
+SCLK _______/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_______
+            1   2   3   4   5   6   7   8
+            ↑ 클럭 엣지마다 1비트씩 전송함
+
+MOSI ────[MSB]──────────────────────────[LSB]─────  (마스터 → 슬레이브)
+MISO ────[MSB]──────────────────────────[LSB]─────  (슬레이브 → 마스터)
+         ↑ 전이중</code></pre>
+
+<p>BH25D16A의 최대 클럭 주파수는 일반 읽기 시 55MHz, 고속&#x2F;듀얼 읽기 시 108MHz입니다. 저는 CH341A 프로그래머를 사용하여 NOR 플래시와 SPI 통신했습니다. <a target="_blank" rel="noopener" href="https://flashrom.org/">flashrom</a>의 spispeed는 2MHz로 고정이며, 이는 NOR 플래시의 최대 클럭 주파수 범위 내에 있으므로 별도의 속도 조정 없이 플래시 메모리를 읽을 수 있었습니다.</p>
+<figure><img width="1800" height="1316" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-dump.webp" alt="리본 케이블로 SOP-8 클립과 연결된 CH341A SPI 프로그래머" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-dump-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-dump-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-dump-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/FlashROM-dump.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 5.</span> CH341A 프로그래머와 SOP-8 클립</figcaption></figure>
+<figure><img width="1879" height="678" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/flashrom-detect.webp" alt="ch341a_spi로 Boya&#x2F;BoHong B.25D16A를 인식한 flashrom 출력"><figcaption><span class="fig-num">Figure 6.</span> flashrom이 인식한 Boya&#x2F;BoHong B.25D16A, 2048 kB</figcaption></figure>
+<p>읽어온 펌웨어의 안정성을 확인하기 위해 총 두 번 바이너리를 추출한 후 각 바이너리의 MD5 해시값을 비교했습니다.</p>
+<figure><img width="445" height="71" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/md5sum.webp" alt="rom.bin과 rom2.bin의 해시가 동일한 md5sum 출력"><figcaption><span class="fig-num">Figure 7.</span> 두 번 읽어도 같은 MD5</figcaption></figure>
+<figure><img width="819" height="364" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/binwalk-firmware.webp" alt="CRC32 테이블, 0x8D60의 gzip, 0x22818의 LZMA를 나열한 binwalk 출력"><figcaption><span class="fig-num">Figure 8.</span> gzip은 0x8D60, LZMA는 0x22818</figcaption></figure>
+<p>바이너리의 MD5 해시는 모두 동일했습니다. 펌웨어에는 gzip으로 압축된 데이터와 LZMA로 압축된 리소스가 포함되어 있습니다. LZMA로 압축된 리소스는 부팅 시퀀스에서 RAM으로 압축 해제됩니다. 펌웨어 정적 분석을 수행하기 전에 올바른 메모리 주소에 매핑된 세그먼트를 생성하기 위해서 SoC의 메모리 맵을 식별해야 합니다.</p>
+<p>그래서 EMI (Electromagnetic Interference) 차폐막을 제거하고 SoC 모델을 확인했습니다. 해당 SoC는 MIPS 아키텍처 기반의 RTL8197F 제품군에 속합니다.</p>
+<figure><img width="1800" height="1754" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/EMI-Shield-open.webp" alt="칼날로 보드에서 EMI 차폐막을 들어내는 모습" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/EMI-Shield-open-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/EMI-Shield-open-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/EMI-Shield-open-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/EMI-Shield-open.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 9.</span> EMI 차폐막 제거</figcaption></figure>
+<figure><img width="1800" height="1871" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/SoC.webp" alt="각인 부분이 강조된 SoC 패키지 근접 촬영" srcset="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/SoC-640.webp 640w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/SoC-960.webp 960w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/SoC-1400.webp 1400w, /2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/SoC.webp 1800w" sizes="(max-width: 800px) calc(100vw - 40px), 760px"><figcaption><span class="fig-num">Figure 10.</span> SoC는 MIPS 기반 RTL8197F 제품군</figcaption></figure>
+<h2 id="Boot-Sequence-Overview"><a href="#Boot-Sequence-Overview" class="headerlink" title="Boot Sequence Overview"></a>Boot Sequence Overview</h2><figure><img width="760" height="1497" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/boot-sequence-diagram.svg" alt="Boot ROM XIP부터 Stage 1.5, Stage 2, 커널 압축 해제기, eCos 스케줄러까지의 부팅 시퀀스"><figcaption><span class="fig-num">Figure 11.</span> Boot ROM → Stage 1.5 → Stage 2 → 커널 압축 해제기 → eCos 커널</figcaption></figure>
+<h2 id="Boot-Stage-1"><a href="#Boot-Stage-1" class="headerlink" title="Boot Stage 1"></a>Boot Stage 1</h2><figure><img width="809" height="197" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/ROM-memorymap.webp" alt="SPI NOR 플래시 행이 강조된 RTL8197F 메모리 맵 표"><figcaption><span class="fig-num">Figure 12.</span> SPI NOR 플래시는 0xB000_0000에 128 MB로 매핑</figcaption></figure>
+<p><a target="_blank" rel="noopener" href="https://datasheet.lcsc.com/datasheet/pdf/4a3f00e35d1237aed4f7175f86001796.pdf">RTL8197F 데이터시트</a>에 따르면, Stage 1 Boot ROM 코드는 <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Execute_in_place">XIP</a>(eXecute In Place) 기술을 사용하여 가상 주소 0xB0000000에서 실행됩니다.</p>
+<figure><img width="447" height="70" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/Stage1-BL-vector-table.webp" alt="loc_B000000C로 점프하는 reset_entry를 보여주는 ROM:B0000000 디스어셈블리"><figcaption><span class="fig-num">Figure 13.</span> 0xB0000000 리셋 벡터</figcaption></figure>
+<figure><img width="749" height="739" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/Stage1-BL-reset_entry.webp" alt="UART 부팅 로그 출력, DDR 초기화, DRAM 복사, 캐시 무효화가 담긴 reset_entry 디컴파일 결과"><figcaption><span class="fig-num">Figure 14.</span> reset_entry에서 DDR 초기화, DRAM 0x80100000 복사, 캐시 무효화</figcaption></figure>
+<p>Stage 1 Boot ROM 코드는 부팅 로그를 출력하고, D-Cache (데이터 캐시) 와 I-Cache (명령어 캐시) 를 무효화하고, Stage 1.5 부트로더 (0xB0007000) 를 DRAM (0x80100000) 에 로드한 후 해당 위치로 점프합니다.<br>그래서 다음과 같이 새로운 DRAM 세그먼트를 생성했습니다:</p>
+<figure><img width="751" height="595" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/Stage1.5-BL-segment.webp" alt="0x80100000-0x8010B4C4 DRAM 세그먼트를 만드는 IDA 세그먼트 속성 대화상자"><figcaption><span class="fig-num">Figure 15.</span> DRAM 세그먼트 0x80100000-0x8010B4C4</figcaption></figure>
+<h2 id="Boot-Stage-1-5"><a href="#Boot-Stage-1-5" class="headerlink" title="Boot Stage 1.5"></a>Boot Stage 1.5</h2><pre><code class="hljs c">DRAM:<span class="hljs-number">80100000</span>     <span class="hljs-meta"># int dram_entry()</span>
+DRAM:<span class="hljs-number">80100000</span>    dram_entry:
+DRAM:<span class="hljs-number">80100000</span>                    li      $t0, unk_8010B4C0
+DRAM:<span class="hljs-number">80100008</span>                    nop
+DRAM:<span class="hljs-number">8010000</span>C                    addi    $t0, <span class="hljs-number">0x2000</span>
+DRAM:<span class="hljs-number">80100010</span>                    nop
+DRAM:<span class="hljs-number">80100014</span>                    move    $sp, $t0
+DRAM:<span class="hljs-number">80100018</span>                    nop
+DRAM:<span class="hljs-number">8010001</span>C                    jal     boot_stage1_5_main
+DRAM:<span class="hljs-number">80100020</span>                    nop
+DRAM:<span class="hljs-number">80100024</span>                    nop
+DRAM:<span class="hljs-number">80100028</span>                    nop
+DRAM:<span class="hljs-number">8010002</span>C                    nop
+DRAM:<span class="hljs-number">8010002</span>C     # End of function dram_entry
+...
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">boot_stage1_5_main</span><span class="hljs-params">()</span>
+&#123;
+  <span class="hljs-type">int</span> v0; <span class="hljs-comment">// $a0</span>
+  <span class="hljs-type">int</span> v1; <span class="hljs-comment">// $a1</span>
+  <span class="hljs-type">int</span> v2; <span class="hljs-comment">// $a2</span>
+  <span class="hljs-type">int</span> v3; <span class="hljs-comment">// $a3</span>
+  <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> v5; <span class="hljs-comment">// [sp+20h] [-Ch] BYREF</span>
+  <span class="hljs-type">int</span> v6; <span class="hljs-comment">// [sp+24h] [-8h] BYREF</span>
+
+  v5 = <span class="hljs-number">0x7FFFFFFF</span>;
+  v6 = <span class="hljs-number">0x7FFFFFFF</span>;
+  gzip_decompress(byte_80101D60, &amp;v5, <span class="hljs-number">0x80000000</span>, &amp;v6); <span class="hljs-comment">// gzip_decompress(0x80101D60, &amp;in_size, 0x80000000, &amp;out_size)</span>
+  post_decompress_init();                       <span class="hljs-comment">// D-cache writeback + I-cache invalidate — synchronize released code cache</span>
+  <span class="hljs-keyword">return</span> MEMORY[<span class="hljs-number">0x80000000</span>](v0, v1, v2, v3);    <span class="hljs-comment">// jalr 0x80000000 -&gt; Stage 2 Bootloader(&quot;RTL8197F-VG boot version:614&quot;)</span>
+&#125;</code></pre>
+<p>Stage 1.5 부트로더는 gzip으로 압축된 Stage 2 부트로더 (0x80101D60) 를 KSEG0 (0x80000000) 으로 압축 해제하고, 명령어 캐시와 데이터 캐시를 동기화 (D-Cache 쓰기 + I-Cache 무효화) 한 후 실행합니다. </p>
+<h2 id="Boot-Stage-2"><a href="#Boot-Stage-2" class="headerlink" title="Boot Stage 2"></a>Boot Stage 2</h2><pre><code class="hljs c">DRAM:<span class="hljs-number">80000000</span>     # Segment type: Pure code
+DRAM:<span class="hljs-number">80000000</span>                    .text # DRAM     <span class="hljs-comment">// vector table</span>
+DRAM:<span class="hljs-number">80000000</span>                    b       loc_8000040C     # DATA XREF: sub_80003130+<span class="hljs-number">70</span>↓o
+DRAM:<span class="hljs-number">80000004</span>                    nop
+DRAM:<span class="hljs-number">80000004</span>     # ---------------------------------------------------------------------------
+DRAM:<span class="hljs-number">80000008</span>                    .byte    <span class="hljs-number">0</span>
+...
+
+DRAM:<span class="hljs-number">8000040</span>C     # ---------------------------------------------------------------------------
+DRAM:<span class="hljs-number">8000040</span>C
+DRAM:<span class="hljs-number">8000040</span>C    loc_8000040C:                            # CODE XREF: DRAM:<span class="hljs-number">80000000</span>↑j
+DRAM:<span class="hljs-number">8000040</span>C                    mtc0    $zero, WatchLo   # Memory reference trap address low bits
+DRAM:<span class="hljs-number">80000410</span>                    mtc0    $zero, WatchHi   # Memory reference trap address high bits
+DRAM:<span class="hljs-number">80000414</span>                    mtc0    $zero, Cause     # Cause of last exception
+DRAM:<span class="hljs-number">80000418</span>                    mfc0    $t0, SR          # Status <span class="hljs-keyword">register</span>
+DRAM:<span class="hljs-number">8000041</span>C                    li      $at, <span class="hljs-number">0x1000001F</span>
+DRAM:<span class="hljs-number">80000424</span>                    or      $t0, $at
+DRAM:<span class="hljs-number">80000428</span>                    xori    $t0, <span class="hljs-number">0x1F</span>
+DRAM:<span class="hljs-number">8000042</span>C                    mtc0    $t0, SR          # Status <span class="hljs-keyword">register</span>
+DRAM:<span class="hljs-number">80000430</span>                    ehb
+DRAM:<span class="hljs-number">80000434</span>                    mtc0    $zero, Count     # Timer Count
+DRAM:<span class="hljs-number">80000438</span>                    mtc0    $zero, Compare   # Timer Compare
+DRAM:<span class="hljs-number">8000043</span>C                    lui     $sp, <span class="hljs-number">0x8070</span>
+DRAM:<span class="hljs-number">80000440</span>                    nop
+DRAM:<span class="hljs-number">80000444</span>                    li      $s0, <span class="hljs-number">0x80018B90</span>
+DRAM:<span class="hljs-number">8000044</span>C                    li      $s1, <span class="hljs-number">0x80437F10</span>
+DRAM:<span class="hljs-number">80000454</span>                    move    $t0, $s0
+DRAM:<span class="hljs-number">80000458</span>
+DRAM:<span class="hljs-number">80000458</span>    loc_80000458:                            # CODE XREF: DRAM:<span class="hljs-number">80000460</span>↓j
+DRAM:<span class="hljs-number">80000458</span>                    sw      $zero, <span class="hljs-number">0</span>($t0)
+DRAM:<span class="hljs-number">8000045</span>C                    addi    $t0, <span class="hljs-number">4</span>
+DRAM:<span class="hljs-number">80000460</span>                    bne     $t0, $s1, loc_80000458
+DRAM:<span class="hljs-number">80000464</span>                    nop
+DRAM:<span class="hljs-number">80000468</span>                    nop
+DRAM:<span class="hljs-number">8000046</span>C                    jal     sub_8000B7E0    <span class="hljs-comment">// main initialization</span>
+DRAM:<span class="hljs-number">80000470</span>                    nop
+DRAM:<span class="hljs-number">80000474</span>                    nop
+DRAM:<span class="hljs-number">80000478</span>
+DRAM:<span class="hljs-number">80000478</span>    loc_80000478:                            # CODE XREF: DRAM:loc_80000478↓j
+DRAM:<span class="hljs-number">80000478</span>                    b       loc_80000478
+DRAM:<span class="hljs-number">8000047</span>C                    nop
+...</code></pre>
+<pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">sub_8000B7E0</span><span class="hljs-params">()</span>
+&#123;
+  sub_8000B7A8();
+  <span class="hljs-keyword">return</span> ((<span class="hljs-type">int</span> (*)(<span class="hljs-type">void</span>))((<span class="hljs-type">unsigned</span> <span class="hljs-type">int</span>)sub_8000C328 &amp; <span class="hljs-number">0xDFFFFFFF</span>))();
+&#125;
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">sub_8000C328</span><span class="hljs-params">()</span>
+&#123;
+  <span class="hljs-type">unsigned</span> __int32 v0; <span class="hljs-comment">// $at</span>
+  _BYTE v2[<span class="hljs-number">16</span>]; <span class="hljs-comment">// [sp+20h] [-10h] BYREF</span>
+
+  MEMORY[<span class="hljs-number">0x800247F0</span>] = <span class="hljs-number">0</span>;
+  MEMORY[<span class="hljs-number">0x800247F4</span>] = <span class="hljs-number">0</span>;
+  init_rt_uart_1();
+  sub_8000E294();
+  sub_80000CA4();
+  sub_8000E270();
+  sub_8000C1B8();
+  set_gpio_register(<span class="hljs-number">19</span>, <span class="hljs-number">1</span>);                     <span class="hljs-comment">// maybe set uart baudrate to 38400</span>
+  <span class="hljs-keyword">if</span> ( check_PABCD_DAT_register() )
+  &#123;
+    sub_8000D5E0();
+    recovery_mode();
+  &#125;
+  print_boot_info(<span class="hljs-number">0</span>);
+  v0 = _mfc0(<span class="hljs-number">0xCu</span>, <span class="hljs-number">0</span>);
+  _mtc0(<span class="hljs-number">0xCu</span>, <span class="hljs-number">0</span>, v0 | <span class="hljs-number">1</span>);                       <span class="hljs-comment">// enable interrupt</span>
+                                                <span class="hljs-comment">// mtc0 SR |= 1</span>
+  _ehb();
+  sub_80000DF4();
+  sub_8000D5E0();
+  sub_8000CFFC(<span class="hljs-number">4</span>);
+  sub_8000D5E0(
+    <span class="hljs-string">&quot;port link 0x%x 0x%x 0x%x 0x%x\n&quot;</span>,
+    MEMORY[<span class="hljs-number">0xBB80412C</span>],
+    MEMORY[<span class="hljs-number">0xBB804130</span>],
+    MEMORY[<span class="hljs-number">0xBB804134</span>],
+    MEMORY[<span class="hljs-number">0xBB804138</span>]);
+  sub_8000D5E0(<span class="hljs-string">&quot;irq:0x%x\n&quot;</span>, MEMORY[<span class="hljs-number">0xB8003000</span>]);
+  sub_80002E3C();
+  sub_80002E3C();
+  MEMORY[<span class="hljs-number">0xB8003000</span>] &amp;= ~<span class="hljs-number">0x8000u</span>;
+  MEMORY[<span class="hljs-number">0x80018BC4</span>] = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">return</span> firmware_load(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, (<span class="hljs-type">int</span>)v2);
+&#125;
+
+<span class="hljs-type">int</span> __fastcall <span class="hljs-title function_">firmware_load</span><span class="hljs-params">(<span class="hljs-type">int</span> a1, <span class="hljs-type">int</span> a2, <span class="hljs-type">int</span> a3)</span>
+&#123;
+  _BYTE v5[<span class="hljs-number">8</span>]; <span class="hljs-comment">// [sp+18h] [-8h] BYREF</span>
+
+  <span class="hljs-keyword">if</span> ( !a1 )
+    sub_8000E22C();
+  <span class="hljs-keyword">if</span> ( sub_8000E4C0(<span class="hljs-number">1200000000</span>) == <span class="hljs-number">1</span> )
+  &#123;
+    sub_8000D3D4(<span class="hljs-string">&quot;\nEscape booting by user\n&quot;</span>);
+    sub_8000E22C();
+  &#125;
+  <span class="hljs-keyword">if</span> ( !check_firmware_integrity(a3, v5) )
+    sub_8000E22C();
+  <span class="hljs-keyword">return</span> load_firmware_n_jump(MEMORY[<span class="hljs-number">0x80018BC4</span>], a3);
+&#125;</code></pre>
+
+<h3 id="Stage-2-Bootloader-Firmware-Integrity-Verification"><a href="#Stage-2-Bootloader-Firmware-Integrity-Verification" class="headerlink" title="Stage 2 Bootloader: Firmware Integrity Verification"></a>Stage 2 Bootloader: Firmware Integrity Verification</h3><pre><code class="hljs c"><span class="hljs-type">int</span> __fastcall <span class="hljs-title function_">check_firmware_integrity</span><span class="hljs-params">(<span class="hljs-type">int</span> a1, <span class="hljs-type">int</span> a2)</span>
+&#123;
+  <span class="hljs-type">int</span> result; <span class="hljs-comment">// $v0</span>
+  _BYTE v3[<span class="hljs-number">8</span>]; <span class="hljs-comment">// [sp+18h] [-14h] BYREF</span>
+  <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> v4; <span class="hljs-comment">// [sp+20h] [-Ch]</span>
+  <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> v5; <span class="hljs-comment">// [sp+24h] [-8h]</span>
+
+  MEMORY[<span class="hljs-number">0x80018BC4</span>] = <span class="hljs-number">0xB0020000</span>;
+  result = check_firmware_header(<span class="hljs-number">0xB0020000</span>, a1, a2);
+  <span class="hljs-keyword">if</span> ( result == <span class="hljs-number">2</span> )
+  &#123;
+    sub_80008F40(v3, <span class="hljs-number">0x20000</span>, <span class="hljs-number">16</span>);
+    <span class="hljs-keyword">return</span> verify_rootfs_checksum(
+             (HIBYTE(v5) | (v5 &lt;&lt; <span class="hljs-number">24</span>) | ((v5 &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((v5 &amp; <span class="hljs-number">0xFF0000</span>) &gt;&gt; <span class="hljs-number">8</span>))
+           + (HIBYTE(v4) | (v4 &lt;&lt; <span class="hljs-number">24</span>) | ((v4 &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((v4 &amp; <span class="hljs-number">0xFF0000</span>) &gt;&gt; <span class="hljs-number">8</span>))
+           - <span class="hljs-number">1342177264</span>);
+  &#125;
+  <span class="hljs-keyword">return</span> result;
+&#125;
+
+<span class="hljs-type">int</span> __fastcall <span class="hljs-title function_">check_firmware_header</span><span class="hljs-params">(<span class="hljs-type">int</span> a1, _DWORD *a2)</span>
+&#123;
+  ...
+  <span class="hljs-keyword">if</span> ( !sub_80008F40(a2, a1, <span class="hljs-number">16</span>) )
+  &#123;
+    sub_8000D3D4(<span class="hljs-string">&quot;flashread fail,addr:%x,size:%d\n&quot;</span>, a1, <span class="hljs-number">16</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+  &#125;
+  a2[<span class="hljs-number">1</span>] = HIBYTE(a2[<span class="hljs-number">1</span>]) | (a2[<span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">1</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">1</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  a2[<span class="hljs-number">2</span>] = HIBYTE(a2[<span class="hljs-number">2</span>]) | (a2[<span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">2</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">2</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  a2[<span class="hljs-number">3</span>] = HIBYTE(a2[<span class="hljs-number">3</span>]) | (a2[<span class="hljs-number">3</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">3</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">3</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  <span class="hljs-built_in">strncpy</span>(&amp;v13, <span class="hljs-string">&quot;cs6c&quot;</span>, <span class="hljs-number">4</span>);
+  <span class="hljs-built_in">strncpy</span>(&amp;v14, <span class="hljs-string">&quot;cr6c&quot;</span>, <span class="hljs-number">4</span>);
+  v5 = <span class="hljs-number">1</span>;
+  <span class="hljs-keyword">if</span> ( !<span class="hljs-built_in">strcmp</span>(a2, &amp;v13, <span class="hljs-number">4</span>) || (v5 = <span class="hljs-number">2</span>, !<span class="hljs-built_in">strcmp</span>(a2, &amp;v14, <span class="hljs-number">4</span>)) )
+  &#123;
+      ...
+      <span class="hljs-keyword">if</span> ( a2[<span class="hljs-number">3</span>] == v6 )
+      &#123;
+        result = v5;
+        <span class="hljs-keyword">if</span> ( !v7 )
+          <span class="hljs-keyword">return</span> result;
+        sub_8000D3D4(<span class="hljs-string">&quot;check failed, ret:%d, sum:%x\n&quot;</span>, v5, v7);
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+      &#125;
+    &#125;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+  &#125;
+  sub_8000D3D4(<span class="hljs-string">&quot;No sys signature at %X!\n&quot;</span>, a1 + <span class="hljs-number">1342177280</span>);
+  <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+&#125;</code></pre>
+<p><code>check_firmware_integrity</code> 함수는 RealTek 펌웨어의 매직 바이트인 “cs6c”와 “cr6c”를 기준으로 펌웨어의 매직 바이트 무결성을 검사합니다.</p>
+<ul>
+<li>cs6c: LZMA로 압축된 펌웨어 이미지</li>
+<li>cr6c: 루트 파일 시스템 이미지</li>
+</ul>
+<p>이 경우 펌웨어에는 “cs6c” 매직 바이트가 포함되어 있는데, 이는 루트 파일 시스템이 아닌 LZMA로 압축된 이미지임을 나타냅니다.</p>
+<figure><img width="575" height="57" loading="lazy" decoding="async" src="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/xxd-firmware-magic-bytes.webp" alt="오프셋 0x20000에서 63 73 36 63(cs6c)을 보여주는 rom.bin의 xxd 출력"><figcaption><span class="fig-num">Figure 16.</span> 0x20000의 매직 바이트 cs6c</figcaption></figure>
+<p>또한, 매직 바이트가 “cr6c”인지 여부에 따라 루트 파일 시스템 체크섬 값을 검증합니다.</p>
+<pre><code class="hljs c"><span class="hljs-type">int</span> __fastcall <span class="hljs-title function_">load_firmware_n_jump</span><span class="hljs-params">(<span class="hljs-type">int</span> a1, _DWORD *a2)</span>
+&#123;
+  <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> v5; <span class="hljs-comment">// $a0</span>
+  <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> v6; <span class="hljs-comment">// $a2</span>
+  <span class="hljs-type">int</span> (*v7)(<span class="hljs-type">void</span>); <span class="hljs-comment">// $s0</span>
+  <span class="hljs-type">unsigned</span> __int32 v8; <span class="hljs-comment">// $at</span>
+
+  <span class="hljs-keyword">if</span> ( !sub_80008F40(a2, a1, <span class="hljs-number">16</span>) )
+    <span class="hljs-keyword">return</span> sub_8000D3D4(<span class="hljs-string">&quot;sflashread fail,addr=%x,size=%d\n&quot;</span>, a1, <span class="hljs-number">16</span>);
+  v5 = HIBYTE(a2[<span class="hljs-number">1</span>]) | (a2[<span class="hljs-number">1</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">1</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">1</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  a2[<span class="hljs-number">1</span>] = v5;
+  a2[<span class="hljs-number">2</span>] = HIBYTE(a2[<span class="hljs-number">2</span>]) | (a2[<span class="hljs-number">2</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">2</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">2</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  v6 = HIBYTE(a2[<span class="hljs-number">3</span>]) | (a2[<span class="hljs-number">3</span>] &lt;&lt; <span class="hljs-number">24</span>) | ((a2[<span class="hljs-number">3</span>] &amp; <span class="hljs-number">0xFF00</span>) &lt;&lt; <span class="hljs-number">8</span>) | ((a2[<span class="hljs-number">3</span>] &amp; <span class="hljs-number">0xFF0000u</span>) &gt;&gt; <span class="hljs-number">8</span>);
+  a2[<span class="hljs-number">3</span>] = v6;
+  sub_80008F40(v5 | <span class="hljs-number">0x20000000</span>, a1 + <span class="hljs-number">1342177296</span>, v6 - <span class="hljs-number">2</span>);
+  MEMORY[<span class="hljs-number">0xB8003000</span>] = <span class="hljs-number">0</span>;
+  MEMORY[<span class="hljs-number">0xB8003528</span>] &amp;= ~<span class="hljs-number">0x400000u</span>;
+  MEMORY[<span class="hljs-number">0xB8003528</span>] &amp;= ~<span class="hljs-number">0x4000000u</span>;
+  sub_8000D3D4(<span class="hljs-string">&quot;Jump to image start:0x%x...\n&quot;</span>, a2[<span class="hljs-number">1</span>]);
+  v7 = (<span class="hljs-type">int</span> (*)(<span class="hljs-type">void</span>))a2[<span class="hljs-number">1</span>];
+  MEMORY[<span class="hljs-number">0xB8003000</span>] = <span class="hljs-number">0</span>;
+  MEMORY[<span class="hljs-number">0xB8003004</span>] = <span class="hljs-number">0</span>;
+  MEMORY[<span class="hljs-number">0xB8003114</span>] = <span class="hljs-number">0</span>;
+  MEMORY[<span class="hljs-number">0xB8000010</span>] &amp;= ~<span class="hljs-number">0x800u</span>;
+  MEMORY[<span class="hljs-number">0xBBDC0300</span>] = <span class="hljs-number">-1</span>;
+  MEMORY[<span class="hljs-number">0xBBDC0304</span>] = <span class="hljs-number">-1</span>;
+  v8 = _mfc0(<span class="hljs-number">0xCu</span>, <span class="hljs-number">0</span>);
+  _mtc0(<span class="hljs-number">0xCu</span>, <span class="hljs-number">0</span>, (v8 | <span class="hljs-number">1</span>) ^ <span class="hljs-number">1</span>);
+  _ehb();
+  sub_8000B990();
+  <span class="hljs-keyword">return</span> v7();
+&#125;</code></pre>
+
+<pre><code class="hljs text">RTL8197F-VG boot release version: ... (600MHz)
+Mac addr:...
+port link ...
+Jump to image start:0x80700000...</code></pre>
+
+<p>무결성 검증이 완료되면, Kernel Decompressor를 KSEG0 (0x80700000) 에 로드하고 실행합니다.</p>
+<h2 id="Kernel-Decompressor"><a href="#Kernel-Decompressor" class="headerlink" title="Kernel Decompressor"></a>Kernel Decompressor</h2><pre><code class="hljs c"><span class="hljs-comment">// Analyzed by Claude Code Opus 4.6</span>
+
+DRAM:<span class="hljs-number">80700000</span>     # Segment type: Pure code
+DRAM:<span class="hljs-number">80700000</span>                    .text # DRAM
+DRAM:<span class="hljs-number">80700000</span>                    nop                                                                                                                                                                        
+DRAM:<span class="hljs-number">80700004</span>                    nop
+DRAM:<span class="hljs-number">80700008</span>                                                                                                                                                                                               
+DRAM:<span class="hljs-number">80700008</span>     # =============== S U B R O U T I N E =======================================                                                                                                             
+DRAM:<span class="hljs-number">80700008</span>
+DRAM:<span class="hljs-number">80700008</span>     # Kernel decompressor entry. Loaded at DRAM <span class="hljs-number">0x80700000</span> by Stage <span class="hljs-number">2</span> bootloader.                                                                                                             
+DRAM:<span class="hljs-number">80700008</span>     # BSS clear (<span class="hljs-number">0x80860800</span><span class="hljs-number">-0x80860818</span>), <span class="hljs-built_in">stack</span> setup ($sp=<span class="hljs-number">0x80861818</span>),                                                                                                                        
+DRAM:<span class="hljs-number">80700008</span>     <span class="hljs-meta"># then j decompress_kernal_n_jump (skips prologue, enters at 0x807001E8).                                                                                                                 </span>
+DRAM:<span class="hljs-number">80700008</span>                                                                                                                                                                                               
+DRAM:<span class="hljs-number">80700008</span>     <span class="hljs-meta"># void __noreturn kernel_decompressor_entry()                                                                                                                                             </span>
+DRAM:<span class="hljs-number">80700008</span>    kernel_decompressor_entry:                                                                                                                                                                 
+DRAM:<span class="hljs-number">80700008</span>                    li      $s0, <span class="hljs-number">0x80860800</span>          # BSS start                                                                                                                               
+DRAM:<span class="hljs-number">80700010</span>                    li      $s1, <span class="hljs-number">0x80860818</span>          # BSS end (<span class="hljs-number">24</span> bytes)                                                                                                                      
+DRAM:<span class="hljs-number">80700018</span>                    beq     $s0, $s1, loc_80700034                                                                                                                                             
+DRAM:<span class="hljs-number">8070001</span>C                    nop                                                                                                                                                                        
+DRAM:<span class="hljs-number">80700020</span>                    move    $t0, $s0                                                                                                                                                           
+DRAM:<span class="hljs-number">80700024</span>                                                                                                                                                                                               
+DRAM:<span class="hljs-number">80700024</span>    loc_80700024:                                    # BSS clear loop                                                                                                                          
+DRAM:<span class="hljs-number">80700024</span>                    sw      $zero, <span class="hljs-number">0</span>($t0)                                                                                                                                                      
+DRAM:<span class="hljs-number">80700028</span>                    addi    $t0, <span class="hljs-number">4</span>                                                                                                                                                             
+DRAM:<span class="hljs-number">8070002</span>C                    bne     $t0, $s1, loc_80700024                                                                                                                                             
+DRAM:<span class="hljs-number">80700030</span>                    nop                                                                                                                                                                        
+DRAM:<span class="hljs-number">80700034</span>                                                   
+DRAM:<span class="hljs-number">80700034</span>    loc_80700034:                                                                                                                                                                              
+DRAM:<span class="hljs-number">80700034</span>                    move    $t0, $s1                 # $t0 = <span class="hljs-number">0x80860818</span>                                                                                                                        
+DRAM:<span class="hljs-number">80700038</span>                    addi    $t0, <span class="hljs-number">0x1000</span>              # $t0 = <span class="hljs-number">0x80861818</span>
+DRAM:<span class="hljs-number">8070003</span>C                    move    $sp, $t0                 # $sp = <span class="hljs-number">0x80861818</span>                                                                                                                        
+DRAM:<span class="hljs-number">80700040</span>                    j       decompress_kernal_n_jump <span class="hljs-meta"># enters at 0x807001E8 (skips prologue)</span>
+DRAM:<span class="hljs-number">80700044</span>                    move    $a0, $t0                 <span class="hljs-meta"># delay: $a0 = $sp base                                                                                                                   </span>
+DRAM:<span class="hljs-number">80700044</span>     # End of function kernel_decompressor_entrys
+...                                                                                                                                                                                                         
+                                                                
+DRAM:<span class="hljs-number">807001E8</span>     # Main decompression routine. Entered at <span class="hljs-number">0x807001E8</span> (mid-function, prologue skipped).                                                                                                     
+DRAM:<span class="hljs-number">807001E8</span>     # Prints <span class="hljs-string">&quot;decompressing kernel:&quot;</span>, calls LZMA wrapper to decompress
+DRAM:<span class="hljs-number">807001E8</span>     # eCos kernel to <span class="hljs-number">0xA0000000</span> (KSEG1 uncached DRAM).                                                                                                                                        
+DRAM:<span class="hljs-number">807001E8</span>     # After LZMA wrapper returns to <span class="hljs-number">0x80700220</span>, boots kernel at <span class="hljs-number">0xA0000600.</span>                                                                                                                   
+DRAM:<span class="hljs-number">807001E8</span>     # Note: <span class="hljs-number">0xA0000600</span> = <span class="hljs-number">0x80000600</span> (same physical DRAM, uncached vs cached).                                                                                                                 
+DRAM:<span class="hljs-number">807001E8</span>                                                                                                                                                                                               
+DRAM:<span class="hljs-number">807001E8</span>    decompress_kernal_n_jump:                                                                                                                                                                  
+DRAM:<span class="hljs-number">807001E8</span>                    lui     $t8, <span class="hljs-number">0x8086</span>                                                                                                                                                        
+DRAM:<span class="hljs-number">807001</span>EC                    move    $s1, $a0                 # $s1 = <span class="hljs-number">0x80861818</span> (<span class="hljs-built_in">stack</span> base from entry)                                                                                                
+DRAM:<span class="hljs-number">807001F</span>0                    lui     $a0, <span class="hljs-number">0x8070</span>                                                                                                                                                        
+DRAM:<span class="hljs-number">807001F</span>4                    sw      $zero, <span class="hljs-number">0x80860800</span>        <span class="hljs-meta"># clear decompressor status                                                                                                               </span>
+DRAM:<span class="hljs-number">807001F</span>8                    lui     $s0, <span class="hljs-number">0xB800</span>                                                                                                                                                        
+DRAM:<span class="hljs-number">807001F</span>C                    lui     $t8, <span class="hljs-number">0x8086</span>                                                                                                                                                        
+DRAM:<span class="hljs-number">80700200</span>                    li      $a0, fmt                 <span class="hljs-meta"># printf(<span class="hljs-string">&quot;decompressing kernel:\n&quot;</span>)                                                                                                       </span>
+DRAM:<span class="hljs-number">80700204</span>                    jal     sub_80700D34                                                                                                                                                       
+DRAM:<span class="hljs-number">80700208</span>                    sw      $s0, <span class="hljs-number">0x80860804</span>          <span class="hljs-meta"># delay: store MMIO base 0xB8000000</span>
+DRAM:<span class="hljs-number">8070020</span>C                    move    $a3, $zero               # $a3 = <span class="hljs-number">0</span> (flags)                                                                                                                         
+DRAM:<span class="hljs-number">80700210</span>                    lui     $a2, <span class="hljs-number">0x8100</span>              # $a2 = <span class="hljs-number">0x81000000</span> (output limit, <span class="hljs-number">16</span>MB)                                                                                                   
+DRAM:<span class="hljs-number">80700214</span>                    addiu   $a1, $s1, <span class="hljs-number">0x1000</span>         # $a1 = LZMA compressed data source                                                                                                       
+DRAM:<span class="hljs-number">80700218</span>                    jal     LZMA_decompress_engine_wrapper  # $ra = <span class="hljs-number">0x80700220</span>                                                                                                                 
+DRAM:<span class="hljs-number">8070021</span>C                    lui     $a0, <span class="hljs-number">0xA000</span>              <span class="hljs-meta"># delay: $a0 = 0xA0000000 (dst, KSEG1 uncached)                                                                                                                                                                                          </span>
+...                                                                                                                                                                                                         
+                                                                                                                                                                                                            
+DRAM:<span class="hljs-number">80701458</span>     # LZMA decompression wrapper. Frameless (no prologue, uses caller <span class="hljs-built_in">stack</span>).                                                                                                                 
+DRAM:<span class="hljs-number">80701458</span>     # Parses LZMA header at <span class="hljs-number">0x80702800</span> (props: <span class="hljs-number">5</span>D, dictSize=<span class="hljs-number">8</span>MB),
+DRAM:<span class="hljs-number">80701458</span>     <span class="hljs-meta"># calls LZMA_decompress engine, prints status messages.                                                                                                                                   </span>
+DRAM:<span class="hljs-number">80701458</span>     # On success: prints <span class="hljs-string">&quot;done, booting the kernel.&quot;</span> and returns <span class="hljs-number">0.</span>                                                                                                                           
+DRAM:<span class="hljs-number">80701458</span>     # Return: jr $ra → <span class="hljs-number">0x80700220</span> (back to decompress_kernal_n_jump).
+DRAM:<span class="hljs-number">80701458</span>                                                                                                                                                                                               
+DRAM:<span class="hljs-number">80701458</span>    LZMA_decompress_engine_wrapper:                
+DRAM:<span class="hljs-number">80701458</span>                    sw      $s3, <span class="hljs-number">0xC0</span>($sp)           <span class="hljs-meta"># save callee regs to caller stack                                                                                                        </span>
+DRAM:<span class="hljs-number">8070145</span>C                    sw      $s2, <span class="hljs-number">0xBC</span>($sp)                                                                                                                                                     
+DRAM:<span class="hljs-number">80701460</span>                    sw      $s1, <span class="hljs-number">0xB8</span>($sp)                                                                                                                                                     
+DRAM:<span class="hljs-number">80701464</span>                    sw      $s0, <span class="hljs-number">0xB4</span>($sp)                                                                                                                                                     
+DRAM:<span class="hljs-number">80701470</span>                    sw      $a0, <span class="hljs-number">0x80860C20</span>          <span class="hljs-meta"># save dst = 0xA0000000                                                                                                                   </span>
+DRAM:<span class="hljs-number">8070148</span>C                    sw      $a1, <span class="hljs-number">0x80860C1C</span>          <span class="hljs-meta"># save lzma_src                                                                                                                           </span>
+DRAM:<span class="hljs-number">80701494</span>                    sw      $a2, <span class="hljs-number">0x80860C18</span>          <span class="hljs-meta"># save limit = 0x81000000                                                                                                                 </span>
+DRAM:<span class="hljs-number">80701484</span>                    sw      $a3, <span class="hljs-number">0x80860814</span>          <span class="hljs-meta"># save flags = 0                                                                                                                          </span>
+DRAM:<span class="hljs-number">80701490</span>                    jal     sub_80700D34             <span class="hljs-meta"># printf(<span class="hljs-string">&quot;Uncompressing...&quot;</span>)                                                                                                              </span>
+DRAM:<span class="hljs-number">807014</span>A0                    addiu   $s2, $t8, <span class="hljs-number">0x2800</span>         # $s2 = <span class="hljs-number">0x80702800</span> (LZMA metadata)                                                                                                        
+DRAM:<span class="hljs-number">807014</span>AC                    lwl     $s0, <span class="hljs-number">3</span>($s2)              <span class="hljs-meta"># load uncompressed size (big-endian)                                                                                                     </span>
+DRAM:<span class="hljs-number">807014B</span>C                    wsbh    $s0                      <span class="hljs-meta"># byte-swap: big-endian → little-endian                                                                                                   </span>
+DRAM:<span class="hljs-number">807014</span>C4                    rotr    $s0, <span class="hljs-number">0x10</span>                <span class="hljs-meta"># complete 32-bit endian swap                                                                                                             </span>
+DRAM:<span class="hljs-number">807014</span>C8                    jal     memcpy_custom            <span class="hljs-meta"># memcpy(sp+0x94, 0x80702808, 5)                                                                                                          </span>
+                                                                  <span class="hljs-meta"># copy LZMA props: 5D 00 00 80 00                                                                                                        </span>
+...                                                                                                                                                                                                         
+DRAM:<span class="hljs-number">807015</span>D4                    jal     LZMA_decompress          # LZMA decode: ~<span class="hljs-number">1.4</span>MB → <span class="hljs-number">5.22</span>MB                                                                                                            
+                                                                  <span class="hljs-meta"># output to 0xA0000000 (uncached DRAM)                                                                                                   </span>
+DRAM:<span class="hljs-number">807015</span>DC                    beqz    $v0, success             <span class="hljs-meta"># <span class="hljs-keyword">if</span> result == 0 → success                                                                                                                </span>
+DRAM:<span class="hljs-number">807015E8</span>                    li      $a1, <span class="hljs-string">&quot;LZMA: Decoding error = %d\n&quot;</span>                                                                                                                                 
+DRAM:<span class="hljs-number">807015</span>EC                    jal     <span class="hljs-built_in">sprintf</span>                  <span class="hljs-meta"># format <span class="hljs-keyword">error</span> message                                                                                                                    </span>
+...                                                                                                                                                                                               
+                                                                                                                                                                                                            
+success:                                                                                                                                                                                                    
+DRAM:<span class="hljs-number">807015F</span>C                    li      $a0, <span class="hljs-string">&quot;done, booting the kernel.\n&quot;</span>
+DRAM:<span class="hljs-number">80701604</span>                    jal     sub_80700D34             <span class="hljs-meta"># printf → UART output                                                                                                                    </span>
+DRAM:<span class="hljs-number">8070160</span>C                    move    $v0, $zero               <span class="hljs-meta"># return 0 (success)                                                                                                                      </span>
+DRAM:<span class="hljs-number">80701610</span>                    lw      $ra, <span class="hljs-number">0xCC</span>($sp)           <span class="hljs-meta"># restore $ra (= 0x80700220, set by jal at 0x80700218)                                                                                    </span>
+DRAM:<span class="hljs-number">8070162</span>C                    jr      $ra                      <span class="hljs-meta"># return to decompress_kernal_n_jump @ 0x80700220</span>
+DRAM:<span class="hljs-number">80701630</span>                    addiu   $sp, <span class="hljs-number">0xD0</span>                <span class="hljs-meta"># delay: restore caller<span class="hljs-string">&#x27;s stack</span></span></code></pre>
+<pre><code class="hljs text">// Generated by Claude Code Opus 4.6
+
+kernel_decompressor_entry (0x80700008)
+  BSS clear → $sp setup → j 0x807001E8
+                              │
+decompress_kernal_n_jump (0x807001E8)  ◄─┘
+  printf(&quot;decompressing kernel:&quot;)
+  │
+  jal LZMA_decompress_engine_wrapper ──┐   $ra = 0x80700220
+  $a0 = 0xA0000000 (uncached dst)      │
+                                       ▼
+  LZMA_decompress_engine_wrapper (0x80701458)
+    printf(&quot;Uncompressing...&quot;)
+    parse LZMA header (0x80702800)
+    jal LZMA_decompress → 1.4MB → 5.22MB
+    printf(&quot;done, booting the kernel.&quot;)
+    lw $ra, 0xCC($sp)  ← $ra = 0x80700220
+    jr $ra ─────────────────────────────┐
+                                        │
+decompress_kernal_n_jump + 0x38  ◄──────┘  (0x80700220)
+  ... kernel jump code ...
+  jr 0xA0000600 → eCos kernel entry point</code></pre>
+
+<p>LZMA (Lempel-Ziv-Markov chain Algorithm) Decompressor는 커널 코드를 KSEG1 (0xA0000000) 으로 압축 해제를 수행합니다.</p>
+<h3 id="Why-KSEG1-for-Kernel-Decompression-Output"><a href="#Why-KSEG1-for-Kernel-Decompression-Output" class="headerlink" title="Why KSEG1 for Kernel Decompression Output?"></a>Why KSEG1 for Kernel Decompression Output?</h3><p>압축 해제된 커널은 0xA0000000 (KSEG1, 캐시되지 않음) 에 기록되며, 0x80000000 (KSEG0, 캐시됨) 에는 기록되지 않습니다. 두 주소 모두 동일한 물리적 DRAM 주소인 0x00000000에 매핑됩니다:</p>
+<pre><code class="hljs text">MIPS Virtual Address    Cache Mode    Physical Address
+────────────────────    ──────────    ────────────────
+0xA0000000 (KSEG1)       Uncached     0x00000000 (DRAM)
+0x80000000 (KSEG0)        Cached      0x00000000 (DRAM)   &lt;- 동일한 물리 주소</code></pre>
+
+<p>KSEG0 (0x80000000, 캐시됨) 에 데이터를 쓰면, 압축 해제된 데이터가 D-Cache에 저장되고, 최종적으로 DRAM에 다시 기록됩니다. 하지만 MIPS 아키텍처는 D-Cache와 I-Cache 간의 일관성을 유지하지 않기 때문에, I-Cache에는 여전히 오래된 명령어가 남아 있어 시스템 충돌이 발생할 수 있습니다.</p>
+<p>KSEG1 (0xA0000000, 캐시되지 않음) 에 기록함으로써, 압축 해제된 데이터는 캐시를 거치지 않고 DRAM으로 직접 전송됩니다. 이후 CPU가 0x80000600 (KSEG0) 으로 점프하면 I-Cache miss가 발생하고 DRAM에서 최신 명령어를 올바르게 가져옵니다.</p>
+<p>압축 해제가 완료되면, 부트로더는 제어권을 eCos 커널 진입점으로 넘기고 해당 진입점은 HAL을 초기화하고 스케줄러를 시작합니다.</p>
+<h2 id="eCos-Firmware"><a href="#eCos-Firmware" class="headerlink" title="eCos Firmware"></a>eCos Firmware</h2><p>이 시점에서 제어권이 부트로더에서 eCos 커널로 이전되며 이는 펌웨어 초기화에서 RTOS 실행으로의 전환을 의미합니다.</p>
+<pre><code class="hljs c">DRAM:<span class="hljs-number">80000600</span>    eCos_exception_entry:
+DRAM:<span class="hljs-number">80000600</span>                    mfc0    $k0, Cause       # General Exception Vector: dispatch via table at <span class="hljs-number">0x80000400.</span> NOT the startup entry.
+DRAM:<span class="hljs-number">80000604</span>                    nop
+DRAM:<span class="hljs-number">80000608</span>                    andi    $k0, <span class="hljs-number">0x7F</span>
+DRAM:<span class="hljs-number">8000060</span>C                    li      $k1, dword_80000400
+DRAM:<span class="hljs-number">80000614</span>                    add     $k1, $k0
+DRAM:<span class="hljs-number">80000618</span>                    lw      $k1, <span class="hljs-number">0</span>($k1)
+DRAM:<span class="hljs-number">8000061</span>C                    nop
+DRAM:<span class="hljs-number">80000620</span>                    jr      $k1              <span class="hljs-meta"># jump to 0x80000D00</span>
+DRAM:<span class="hljs-number">80000624</span>                    nop
+DRAM:<span class="hljs-number">80000624</span>     # End of function eCos_exception_entry</code></pre>
+<p>첫 Entry에서 제어는 0x80000D00 주소의 리셋 핸들러로 전달됩니다. 이때 예외 벡터 메커니즘은 Cause 레지스터를 사용하지만, 이 시점에는 벡터 테이블이 아직 초기화되지 않았으므로 실행은 리셋 진입점으로 직접 진행됩니다. </p>
+<h3 id="C-Static-Constructors-Thread-Registration"><a href="#C-Static-Constructors-Thread-Registration" class="headerlink" title="C++ Static Constructors: Thread Registration"></a>C++ Static Constructors: Thread Registration</h3><pre><code class="hljs c"><span class="hljs-comment">// Analyzed by Claude Code Opus 4.6</span>
+
+hal_reset_entry @ <span class="hljs-number">0x80000D00</span>:
+DRAM:<span class="hljs-number">80000</span>D0C  li      $k0, <span class="hljs-number">0x80215A44</span>
+DRAM:<span class="hljs-number">80000</span>D20  lui     $at, <span class="hljs-number">0xA000</span>
+DRAM:<span class="hljs-number">80000</span>D24  or      $k0, $at            
+DRAM:<span class="hljs-number">80000</span>D28  jalr    $k0                 
+DRAM:<span class="hljs-number">80000</span>D30  li      $gp, <span class="hljs-number">0x8053FFE0</span>     
+DRAM:<span class="hljs-number">80000</span>D38  li      $sp, <span class="hljs-number">0x805405C0</span>     
+DRAM:<span class="hljs-number">80000</span>D44  li      $a0, <span class="hljs-number">16</span>             ; Initalize exception <span class="hljs-built_in">vector</span> table
+DRAM:<span class="hljs-number">80000</span>D48  li      $a1, <span class="hljs-number">0x80000840</span>     ; default_exception_handler
+DRAM:<span class="hljs-number">80000</span>D50  li      $a2, <span class="hljs-number">0x80000400</span>     ; <span class="hljs-built_in">vector</span> table start address
+loop:
+DRAM:<span class="hljs-number">80000</span>D58  sw      $a1, <span class="hljs-number">0</span>($a2)
+DRAM:<span class="hljs-number">80000</span>D5C  addi    $a2, <span class="hljs-number">4</span>
+DRAM:<span class="hljs-number">80000</span>D60  addi    $a0, <span class="hljs-number">-1</span>
+DRAM:<span class="hljs-number">80000</span>D64  bnez    $a0, loop
+DRAM:<span class="hljs-number">80000</span>D7C  sw      <span class="hljs-number">0x80000948</span>, <span class="hljs-number">0x00</span>($a0)   ; <span class="hljs-built_in">vector</span>[<span class="hljs-number">0</span>] = interrupt handler
+DRAM:<span class="hljs-number">80000</span>D88  sw      <span class="hljs-number">0x80000DFC</span>, <span class="hljs-number">0x24</span>($a0)   ; <span class="hljs-built_in">vector</span>[<span class="hljs-number">9</span>] = breakpoint handler
+DRAM:<span class="hljs-number">80000</span>DA8  jal     hal_platform_init       ; SoC <span class="hljs-keyword">register</span>
+DRAM:<span class="hljs-number">80000</span>DB0  jal     hal_variant_init        
+; C++ <span class="hljs-type">static</span> constructor: <span class="hljs-keyword">register</span> application threads
+DRAM:<span class="hljs-number">80000</span>DB8  jal     cyg_hal_invoke_constructors
+; Start <span class="hljs-title function_">scheduler</span><span class="hljs-params">(no <span class="hljs-keyword">return</span>)</span>
+DRAM:80000DC0  j       cyg_scheduler_start</code></pre>
+<p><code>hal_reset_entry</code> 함수 (0x80000D00) 는 예외 벡터 테이블 (0x80000400) 과 SoC 레지스터를 초기화합니다. 그 후 <code>cyg_hal_invoke_constructors</code>를 호출하여 애플리케이션 스레드를 등록합니다.</p>
+<p><code>cyg_hal_invoke_constructors</code>는 링커가 생성한 함수 포인터 배열인 <code>.ctors</code> 섹션을 순회합니다. 각 포인터는 <code>main</code> 함수 이전에 실행되는 C++ 정적 생성자입니다. </p>
+<pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-title function_">void</span> <span class="hljs-params">(*ctor_func)</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>;
+<span class="hljs-keyword">extern</span> ctor_func __CTOR_LIST__[];
+
+<span class="hljs-type">void</span> <span class="hljs-title function_">cyg_hal_invoke_constructors</span><span class="hljs-params">()</span> &#123;
+    <span class="hljs-keyword">for</span> (ctor_func *p = &amp;__CTOR_LIST__[<span class="hljs-number">1</span>]; *p != <span class="hljs-literal">NULL</span>; p++)
+        (*p)();   <span class="hljs-comment">// call each constructor</span>
+&#125;</code></pre>
+<p><a target="_blank" rel="noopener" href="https://ecos.sourceware.org/about.html">eCos</a>에서 스레드 생성은 애플리케이션 구조에 따라 <code>cyg_thread_create</code>를 통해 명시적으로 수행하거나 정적 생성자를 통해 암시적으로 수행할 수 있습니다. 많은 eCos 애플리케이션에서 이러한 생성자는 아래와 같이 <code>cyg_thread_create</code>를 호출하여 스케줄러에 스레드를 등록합니다: </p>
+<pre><code class="hljs c"><span class="hljs-type">void</span> __static_init_xxx_main() &#123;
+    cyg_thread_create(
+        PRIORITY,               <span class="hljs-comment">// scheduling priority</span>
+        xxx_app_main,           <span class="hljs-comment">// entry function (0x800xxxxx)</span>
+        <span class="hljs-number">0</span>,                      <span class="hljs-comment">// entry argument</span>
+        <span class="hljs-string">&quot;xxx&quot;</span>,                  <span class="hljs-comment">// thread name</span>
+        stack_base,             <span class="hljs-comment">// stack memory</span>
+        STACK_SIZE,             <span class="hljs-comment">// stack size</span>
+        &amp;thread_handle,         <span class="hljs-comment">// output: handle</span>
+        &amp;thread_obj             <span class="hljs-comment">// output: thread object (HEAP)</span>
+    );
+    cyg_thread_resume(thread_handle);
+&#125;</code></pre>
+
+<h3 id="Scheduler-Dispatch-Indirect-Call-to-Application-Thread"><a href="#Scheduler-Dispatch-Indirect-Call-to-Application-Thread" class="headerlink" title="Scheduler Dispatch: Indirect Call to Application Thread"></a>Scheduler Dispatch: Indirect Call to Application Thread</h3><p>모든 생성자가 실행되고 스레드가 등록되면, <code>cyg_scheduler_start</code>는 스케줄링 루프에 진입합니다.</p>
+<pre><code class="hljs c"><span class="hljs-comment">// Analyzed by Claude Code Opus 4.6</span>
+cyg_scheduler_start @ <span class="hljs-number">0x8021DA5C</span>:
+
+DRAM:<span class="hljs-number">8021</span>DA50  lw      $s0, <span class="hljs-number">0x18</span>($s1)       ; $s0 = highest-priority thread <span class="hljs-keyword">struct</span> (from run <span class="hljs-built_in">queue</span>)
+DRAM:<span class="hljs-number">8021</span>DA5C  di                           ; disable interrupts
+DRAM:<span class="hljs-number">8021</span>DA70  jal     sched_lock           ; lock scheduler
+DRAM:<span class="hljs-number">8021</span>DA7C  lw      $t8, <span class="hljs-number">0x14</span>($s0)       ; $t8 = thread-&gt;entry (function pointer)
+DRAM:<span class="hljs-number">8021</span>DA80  j       context_switch       ; <span class="hljs-keyword">switch</span> to thread context
+DRAM:<span class="hljs-number">8021</span>DA84  lw      $a0, <span class="hljs-number">0x00</span>($s0)       ; $a0 = thread-&gt;arg (delay slot)</code></pre>
+<p>eCos는 우선순위 기반 선점형 스케줄러를 사용하며 실행 가능한 스레드 중 가장 우선순위가 높은 스레드가 항상 선택되어 실행됩니다. 스케줄러는 실행 큐에서 스레드 구조체를 가져와 진입 함수 포인터 (오프셋 0x14) 를 추출한 후 컨텍스트 스위치를 수행하여 제어권을 넘깁니다.</p>
+<h2 id="Conclusion"><a href="#Conclusion" class="headerlink" title="Conclusion"></a>Conclusion</h2><p>본 분석에서는 eCos 기반 임베디드 시스템의 부팅 과정을 플래시 메모리 추출부터 RTOS 수준 실행까지 전체적으로 살펴보았습니다.</p>
+<p>시스템이 다음과 같이 여러 단계를 거쳐 부팅 및 초기화되는 과정을 분석하였습니다. </p>
+<ul>
+<li>Stage 1 Boot ROM 코드: XIP 실행 및 최소 하드웨어 설정</li>
+<li>Stage 1.5 부트로더: Gzip 압축 해제 및 캐시 동기화</li>
+<li>Stage 2 부트로더: 하드웨어 초기화 및 펌웨어 검증</li>
+<li>Kernel Decompressor: LZMA 압축 해제 후 캐시되지 않은 메모리로 이동 (KSEG1)</li>
+<li>eCos 커널: HAL 초기화, 생성자 호출 및 스케줄러 시작</li>
+</ul>
+<p>이러한 분석을 통해 임베디드 시스템에서는 부트로더와 RTOS 초기화 과정이 밀접하게 연관되어 있으며, 단계적으로 압축을 해제하여 실행하는 방식을 통해 플래시 메모리 사용량을 줄이는 기법이 적용되어 있음을 확인할 수 있었습니다.</p>
+
+          </div>
+
+          </div>
+
+          <aside class="toc-sidebar" id="toc-sidebar">
+            <div class="toc-label">Contents</div>
+            <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#TL-DR"><span class="toc-text">TL;DR</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Flash-Dump"><span class="toc-text">Flash Dump</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#SPI"><span class="toc-text">SPI</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Clock-Signal"><span class="toc-text">Clock Signal</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SPI-Communication-Diagram"><span class="toc-text">SPI Communication Diagram</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Sequence-Overview"><span class="toc-text">Boot Sequence Overview</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-1"><span class="toc-text">Boot Stage 1</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-1-5"><span class="toc-text">Boot Stage 1.5</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Boot-Stage-2"><span class="toc-text">Boot Stage 2</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Stage-2-Bootloader-Firmware-Integrity-Verification"><span class="toc-text">Stage 2 Bootloader: Firmware Integrity Verification</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Kernel-Decompressor"><span class="toc-text">Kernel Decompressor</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Why-KSEG1-for-Kernel-Decompression-Output"><span class="toc-text">Why KSEG1 for Kernel Decompression Output?</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#eCos-Firmware"><span class="toc-text">eCos Firmware</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#C-Static-Constructors-Thread-Registration"><span class="toc-text">C++ Static Constructors: Thread Registration</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Scheduler-Dispatch-Indirect-Call-to-Application-Thread"><span class="toc-text">Scheduler Dispatch: Indirect Call to Application Thread</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conclusion"><span class="toc-text">Conclusion</span></a></li></ol>
+          </aside>
+          </div>
+
+          <footer class="endmatter">
+            <p class="end-rule">End of file L33-2026-001</p>
+
+            <div class="form">
+              <div class="cell cell-2">
+                <span class="cell-label">Distribution</span>
+                
+                <span class="cell-line"><span>Copy 1</span><span>English</span><a href="/2026/03/30/Tearing-Down-eCos-RTOS-Embedded-System/" class="meta-alt" hreflang="en">Open</a></span>
+                
+                <span class="cell-line"><span>Copy 2</span><span>Korean</span><span class="cell-note">this copy</span></span>
+                
+              </div>
+              <div class="cell cell-2">
+                <span class="cell-label">Declassified</span>
+                <span class="cell-line"><span class="cell-note">On</span><time datetime="2026-04-07">07 Apr 2026</time></span>
+                <span class="cell-line"><span class="cell-note">By</span><a href="/about/" class="redact">JuHyeop Lee</a></span>
+              </div>
+
+              <nav class="cell cell-2" aria-label="Preceding file">
+                <span class="cell-label">Preceding file</span>
+                
+                  <span class="cell-empty">None on record</span>
+                
+              </nav>
+              <nav class="cell cell-2" aria-label="Following file">
+                <span class="cell-label">Following file</span>
+                
+                  <a href="/2026/06/16/CVE-2026-6250-KR/" class="cell-file">L33-2026-002<span class="cell-file-title">CVE-2026-6250</span></a>
+                
+              </nav>
+            </div>
+          </footer>
+
+          
+<div class="marking marking-foot" aria-hidden="true">
+  <span class="marking-release">Approved for release 2026/04/07</span>
+  
+  <span class="marking-class">
+    <span class="marking-old">
+      <span class="marking-word">Confidential Document</span>
+      
+      <svg class="marking-strike" viewBox="0 0 300 20" preserveAspectRatio="none" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M3 11C62 7 118 13 178 9S262 12 297 7" stroke-width="2.8" vector-effect="non-scaling-stroke"/>
+        <path d="M22 14.5C84 12 150 16 214 12.5S268 13.5 284 12" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </span>
+  </span>
+  <span class="marking-copy">Copy 2 of 2</span>
+</div>
+
+    </div>
+  </article>
+
+  
+  <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="stamp-ink" x="-6%" y="-12%" width="112%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -0.62" result="wear"/>
+      <feComposite in="SourceGraphic" in2="wear" operator="in" result="worn"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="wobble"/>
+      <feDisplacementMap in="worn" in2="wobble" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+</main>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-left">&copy; 2026 L33DACTED</span>
+    <nav class="footer-links" aria-label="Elsewhere">
+      <a href="https://x.com/l33dacted" rel="me noopener" target="_blank">X</a>
+      <a href="https://github.com/l33dacted" rel="me noopener" target="_blank">GitHub</a>
+      <a href="mailto:leejuh1621@gmail.com">Email</a>
+      <a class="is-feed" href="/atom.xml">RSS</a>
+    </nav>
+  </div>
+</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js" defer></script>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>
